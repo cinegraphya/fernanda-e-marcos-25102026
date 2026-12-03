@@ -584,6 +584,7 @@ function onYouTubeIframeAPIReady() {
           }, 2500);
         },
         onStateChange: function(e) {
+          if(e.data===1){try{e.target.unloadModule('captions');e.target.unloadModule('cc');}catch(x){}}
           if(e.data===1&&!started){started=true;setTimeout(function(){fb.classList.add('gone');},800);}
           if(e.data===0){try{player.seekTo(0);player.playVideo();}catch(x){}}
         },
@@ -597,7 +598,23 @@ function onYouTubeIframeAPIReady() {
 setTimeout(function(){if(!started)fb.style.opacity='1';}, 7000);
 
 /* Desativa legendas via API do player (não oficial; ignora preferência do espectador) */
-function cgNoCaptions(frame) {
+function cgKill(pl) {
+  try { pl.unloadModule('captions'); } catch(x) {}
+  try { pl.unloadModule('cc'); } catch(x) {}
+  try { pl.setOption('captions', 'track', {}); } catch(x) {}
+}
+function cgNoCaptions(frame, late) {
+  /* Liga a API oficial ao iframe ANTES de ele carregar (late=false) */
+  if (!late) {
+    try {
+      if (window.YT && YT.Player) {
+        new YT.Player(frame, { events: {
+          onReady: function(e) { cgKill(e.target); setTimeout(function(){ cgKill(e.target); }, 1500); },
+          onStateChange: function(e) { if (e.data === 1) cgKill(e.target); }
+        }});
+      }
+    } catch(x) {}
+  }
   function send() {
     try {
       var w = frame.contentWindow;
@@ -634,7 +651,7 @@ function openModal(id) {
   mf.onload = function() {
     clearTimeout(_modalLoadTimer);
     if (loader) loader.classList.add('hide');
-    cgNoCaptions(mf);
+    cgNoCaptions(mf, true);
   };
   _modalLoadTimer = setTimeout(function() {
     if (loader) loader.classList.add('hide');
@@ -644,6 +661,7 @@ function openModal(id) {
   /* Atribuição síncrona dentro do clique: preserva o "gesto do usuário"
      que os navegadores exigem para permitir autoplay com som */
   mf.src = src;
+  cgNoCaptions(mf);
 
   m.style.display = '-webkit-flex';
   m.style.display = 'flex';
