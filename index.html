@@ -561,8 +561,6 @@ function onYouTubeIframeAPIReady() {
       playerVars: {
         autoplay:       1,
         mute:           1,        // obrigatório para autoplay em Smart TVs
-        loop:           1,
-        playlist:       BG_ID,
         controls:       0,
         showinfo:       0,
         rel:            0,
@@ -587,7 +585,7 @@ function onYouTubeIframeAPIReady() {
         },
         onStateChange: function(e) {
           if(e.data===1&&!started){started=true;setTimeout(function(){fb.classList.add('gone');},800);}
-          if(e.data===0){try{player.playVideo();}catch(x){}}
+          if(e.data===0){try{player.seekTo(0);player.playVideo();}catch(x){}}
         },
         onError:       function(){ /* embed bloqueado — mantém gradiente */ }
       }
