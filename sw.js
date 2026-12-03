@@ -3,7 +3,7 @@
    Cache First para assets estáticos, rede para YouTube
    ═══════════════════════════════════════════════════════════════════ */
 
-const CACHE_NAME  = 'cinegraphya-fm-v1';
+const CACHE_NAME  = 'cinegraphya-fm-v2';
 const CACHE_FONTS = 'cinegraphya-fonts-v1';
 
 const PRECACHE = [
@@ -58,6 +58,22 @@ self.addEventListener('fetch', function(e) {
             return res;
           });
         });
+      })
+    );
+    return;
+  }
+
+  /* Página: rede primeiro (evita versão antiga em cache); cache só como offline */
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then(function(res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function(c) { c.put(e.request, copy); });
+        }
+        return res;
+      }).catch(function() {
+        return caches.match(e.request).then(function(hit) { return hit || caches.match('./index.html'); });
       })
     );
     return;
